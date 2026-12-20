@@ -14,25 +14,25 @@ $ErrorActionPreference = "Stop"
 $tag = "catalogo"
 $base = "https://github.com/$Repo/releases/download/$tag"
 
-function Gh {
-    $out = & gh @args
+function Invoke-Gh {
+    $out = & gh.exe @args
     if ($LASTEXITCODE -ne 0) { throw "gh $($args -join ' ') falló" }
     $out
 }
 
 & gh release view $tag -R $Repo --json name 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
-    Gh release create $tag -R $Repo --title "Catálogo de widgets" --latest=false `
+    Invoke-Gh release create $tag -R $Repo --title "Catálogo de widgets" --latest=false `
         --notes "Paquetes de los widgets del catálogo e indice.json, el índice que descarga Harusaka Studio. Lo mantiene la integración continua: no se edita a mano." | Out-Null
 }
-$subidos = @(Gh release view $tag -R $Repo --json assets -q ".assets[].name")
+$subidos = @(Invoke-Gh release view $tag -R $Repo --json assets -q ".assets[].name")
 
 # El índice anterior: de ahí salen las huellas de lo ya publicado.
 $antes = @{}
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "catalogo-$PID"
 New-Item -ItemType Directory -Force $tmp | Out-Null
 if ($subidos -contains "indice.json") {
-    Gh release download $tag -R $Repo -p indice.json -D $tmp --clobber | Out-Null
+    Invoke-Gh release download $tag -R $Repo -p indice.json -D $tmp --clobber | Out-Null
     foreach ($w in (Get-Content (Join-Path $tmp "indice.json") -Raw -Encoding UTF8 | ConvertFrom-Json).widgets) {
         $antes["$($w.id)@$($w.version)"] = $w.package
     }
@@ -44,7 +44,7 @@ foreach ($w in (Get-Content (Join-Path $Salida "resultado.json") -Raw -Encoding 
     $paquete = Join-Path $Salida "$nombre.hwidget"
     $vista = Join-Path $Salida "$nombre.png"
     if ($subidos -notcontains "$nombre.hwidget") {
-        Gh release upload $tag -R $Repo $paquete $vista --clobber | Out-Null
+        Invoke-Gh release upload $tag -R $Repo $paquete $vista --clobber | Out-Null
         $pkg = [ordered]@{
             url = "$base/$nombre.hwidget"
             sha256 = (Get-FileHash $paquete -Algorithm SHA256).Hash.ToLower()
@@ -55,7 +55,7 @@ foreach ($w in (Get-Content (Join-Path $Salida "resultado.json") -Raw -Encoding 
         $pkg = $antes["$($w.id)@$($w.version)"]
     } else {
         # Publicado, pero sin índice anterior: la huella del que ya está subido.
-        Gh release download $tag -R $Repo -p "$nombre.hwidget" -D $tmp --clobber | Out-Null
+        Invoke-Gh release download $tag -R $Repo -p "$nombre.hwidget" -D $tmp --clobber | Out-Null
         $f = Join-Path $tmp "$nombre.hwidget"
         $pkg = [ordered]@{
             url = "$base/$nombre.hwidget"
@@ -81,7 +81,7 @@ $indice = [ordered]@{
 }
 $ruta = Join-Path $tmp "indice.json"
 [IO.File]::WriteAllText($ruta, (ConvertTo-Json -InputObject $indice -Depth 8), (New-Object Text.UTF8Encoding $false))
-Gh release upload $tag -R $Repo $ruta --clobber | Out-Null
+Invoke-Gh release upload $tag -R $Repo $ruta --clobber | Out-Null
 Remove-Item $tmp -Recurse -Force
 Write-Host "indice.json: $($widgets.Count) widgets."
 
