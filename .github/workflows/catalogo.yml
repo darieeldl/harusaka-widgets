@@ -1,0 +1,86 @@
+# Valida cada propuesta con el mismo código con que Harusaka instala un
+# widget (`harusaka.exe --check`) y, al aceptarla en main, publica los
+# paquetes nuevos y rehace indice.json (ver herramientas/).
+name: Catálogo
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Las propuestas desde otro repositorio reciben siempre un token de solo
+# lectura; solo lo que entra en main publica.
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogo-${{ github.ref }}
+
+jobs:
+  catalogo:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Código de Harusaka (main)
+        uses: actions/checkout@v4
+        with:
+          repository: darieeldl/harusaka
+          path: _harusaka
+
+      - name: Rust estable (MSVC)
+        run: |
+          rustup toolchain install stable-msvc --profile minimal
+          rustup default stable-msvc
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            _harusaka/target
+          key: harusaka-${{ hashFiles('_harusaka/Cargo.lock') }}-${{ hashFiles('_harusaka/src/**') }}
+          restore-keys: harusaka-${{ hashFiles('_harusaka/Cargo.lock') }}-
+
+      - name: Compilar Harusaka
+        run: cargo build --release -p harusaka --manifest-path _harusaka/Cargo.toml
+
+      - name: Una propuesta solo cambia carpetas de widgets
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'darieeldl'
+        shell: pwsh
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          $fuera = git diff --name-only "origin/$env:BASE...HEAD" | Where-Object { -not $_.StartsWith("widgets/") }
+          if ($fuera) {
+            Write-Host "Una propuesta solo puede añadir o cambiar carpetas dentro de widgets/. Sobra: $($fuera -join ', ')"
+            exit 1
+          }
+
+      - name: Validar y empaquetar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+          AUTOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          $cambiados = @()
+          if ($env:EVENTO -eq "pull_request") {
+            $cambiados = @(git diff --name-only "origin/$env:BASE...HEAD" |
+              Where-Object { $_ -like "widgets/*/*" } |
+              ForEach-Object { $_.Split("/")[1] } | Sort-Object -Unique)
+          }
+          gh release download catalogo -p indice.json -D _indice 2>$null
+          ./herramientas/validar.ps1 -Harusaka _harusaka/target/release/harusaka.exe -Salida _salida `
+            -Autor "$env:AUTOR" -Indice _indice/indice.json -Cambiados $cambiados
+
+      - name: Publicar
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./herramientas/publicar.ps1 -Salida _salida -Repo "${{ github.repository }}"

@@ -1,0 +1,151 @@
+﻿# Valida y empaqueta los widgets del catálogo.
+#
+# Para cada carpeta de widgets/: comprueba las reglas del catálogo, la
+# empaqueta como .hwidget y la pasa por `harusaka.exe --check`, que la valida
+# exactamente como al instalarla. Escribe en -Salida los paquetes, las vistas
+# previas y resultado.json (lo que usa publicar.ps1). Sale con 1 si algo falla.
+#
+#   -Harusaka   ruta de harusaka.exe
+#   -Salida     carpeta donde dejar los paquetes (se crea)
+#   -Autor      usuario de GitHub que propone el cambio (en una propuesta)
+#   -Indice     indice.json publicado, para exigir que suba la versión
+#   -Cambiados  ids de los widgets que cambia la propuesta
+param(
+    [Parameter(Mandatory)][string]$Harusaka,
+    [Parameter(Mandatory)][string]$Salida,
+    [string]$Autor = "",
+    [string]$Indice = "",
+    [string[]]$Cambiados = @()
+)
+$ErrorActionPreference = "Stop"
+# Con -File, una lista llega como un solo texto separado por comas.
+$Cambiados = @($Cambiados | ForEach-Object { "$_".Split(",") } | Where-Object { $_ })
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+$raiz = Split-Path $PSScriptRoot -Parent
+$carpetas = Get-ChildItem (Join-Path $raiz "widgets") -Directory | Sort-Object Name
+New-Item -ItemType Directory -Force $Salida | Out-Null
+$Salida = (Resolve-Path $Salida).Path
+$dueno = "darieeldl"
+$publicado = @{}
+if ($Indice -and (Test-Path $Indice)) {
+    foreach ($w in (Get-Content $Indice -Raw -Encoding UTF8 | ConvertFrom-Json).widgets) {
+        $publicado[$w.id] = $w.version
+    }
+}
+
+function Comparar-Version([string]$a, [string]$b) {
+    $x = $a.Split("."); $y = $b.Split(".")
+    for ($i = 0; $i -lt 3; $i++) {
+        $d = [int64]$x[$i] - [int64]$y[$i]
+        if ($d -ne 0) { return [math]::Sign($d) }
+    }
+    return 0
+}
+
+# Un error de Harusaka en una línea, con la ruta del archivo dentro del paquete.
+function Limpiar([string]$e) {
+    ($e -replace '^.*[\\/]widget\.json', 'widget.json') -replace "\r?\n", " "
+}
+
+# Un zip con / como separador, solo con lo que admite el formato.
+function Empaquetar([string]$dir, [string]$destino) {
+    if (Test-Path $destino) { Remove-Item $destino }
+    $zip = [System.IO.Compression.ZipFile]::Open($destino, "Create")
+    try {
+        Get-ChildItem $dir -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $rel = $_.FullName.Substring($dir.Length + 1).Replace("\", "/")
+            # Lo que sobra ya se avisa aparte: no entra en el paquete.
+            if ($rel -notin @("widget.json", "preview.png") -and -not $rel.StartsWith("assets/")) { return }
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, "Optimal")
+        }
+    } finally { $zip.Dispose() }
+}
+
+$errores = New-Object System.Collections.Generic.List[string]
+$resultado = New-Object System.Collections.Generic.List[object]
+foreach ($c in $carpetas) {
+    $nombre = $c.Name
+    $fallos = New-Object System.Collections.Generic.List[string]
+    $json = Join-Path $c.FullName "widget.json"
+
+    # Solo widget.json, preview.png y assets/: lo demás no entraría en el paquete.
+    Get-ChildItem $c.FullName -Force | Where-Object { $_.Name -notin @("widget.json", "preview.png", "assets") } | ForEach-Object {
+        $fallos.Add("sobra «$($_.Name)»: solo se admiten widget.json, preview.png y la carpeta assets")
+    }
+    if (-not (Test-Path $json)) { $fallos.Add("falta widget.json") }
+    if (-not (Test-Path (Join-Path $c.FullName "preview.png"))) {
+        $fallos.Add("falta preview.png: una captura del widget, de hasta 1 MB")
+    }
+    $w = $null
+    if (Test-Path $json) {
+        try { $w = Get-Content $json -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
+    }
+    if ($w) {
+        if ($w.id -ne $nombre) { $fallos.Add("la carpeta debe llamarse como el id: «$($w.id)»") }
+        foreach ($k in @("description", "author", "license")) {
+            if (-not ($w.$k -is [string]) -or -not $w.$k.Trim()) {
+                $fallos.Add("en el catálogo, «$k» es obligatorio")
+            }
+        }
+        if ($Autor -and $Autor -ne $dueno -and $Cambiados -contains $nombre -and "$($w.id)".StartsWith("dev.harusaka.")) {
+            $fallos.Add("los id que empiezan por «dev.harusaka.» son de los widgets oficiales")
+        }
+        if ($Cambiados -contains $nombre -and $publicado.ContainsKey($nombre) -and $w.version -is [string] -and $w.version -match '^\d+\.\d+\.\d+$') {
+            if ((Comparar-Version $w.version $publicado[$nombre]) -le 0) {
+                $fallos.Add("cambia el widget, así que sube «version» por encima de la publicada ($($publicado[$nombre]))")
+            }
+        }
+    }
+
+    # La validación de Harusaka, con el mismo código que al instalar.
+    $check = $null
+    if ($w -and $w.id -and $w.version) {
+        $paquete = Join-Path $Salida "$($w.id)-$($w.version).hwidget"
+        Empaquetar $c.FullName $paquete
+        $out = [IO.Path]::GetTempFileName()
+        $p = Start-Process $Harusaka -ArgumentList "--check", "`"$paquete`"" -RedirectStandardOutput $out -Wait -PassThru -NoNewWindow
+        $texto = [IO.File]::ReadAllText($out, [Text.Encoding]::UTF8)
+        Remove-Item $out
+        try { $check = $texto | ConvertFrom-Json } catch { }
+        if (-not $check) {
+            $fallos.Add("harusaka --check no respondió (salida $($p.ExitCode))")
+        } elseif (-not $check.ok) {
+            $fallos.Add((Limpiar $check.error))
+        }
+    } elseif (Test-Path $json) {
+        # Sin id o sin versión: que Harusaka diga qué falla.
+        $paquete = Join-Path $Salida "$nombre.hwidget"
+        Empaquetar $c.FullName $paquete
+        $out = [IO.Path]::GetTempFileName()
+        Start-Process $Harusaka -ArgumentList "--check", "`"$paquete`"" -RedirectStandardOutput $out -Wait -NoNewWindow | Out-Null
+        $texto = [IO.File]::ReadAllText($out, [Text.Encoding]::UTF8)
+        Remove-Item $out, $paquete
+        try { $fallos.Add((Limpiar ($texto | ConvertFrom-Json).error)) } catch { $fallos.Add("widget.json no válido") }
+    }
+
+    if ($fallos.Count) {
+        foreach ($f in $fallos) { $errores.Add("widgets/$nombre`: $f") }
+        continue
+    }
+    Copy-Item (Join-Path $c.FullName "preview.png") (Join-Path $Salida "$($w.id)-$($w.version).png")
+    $resultado.Add([ordered]@{
+        id = $check.id; name = $check.name; version = $check.version
+        description = $check.description; author = $check.author; license = $check.license
+        homepage = $check.homepage; format = $w.format; size = $check.size
+        action = $check.action; network = @($check.network)
+    })
+    Write-Host "bien: $nombre $($check.version)"
+}
+
+$json = if ($resultado.Count) { ConvertTo-Json -InputObject $resultado.ToArray() -Depth 6 } else { "[]" }
+$json | Set-Content (Join-Path $Salida "resultado.json") -Encoding UTF8
+if ($errores.Count) {
+    Write-Host ""
+    foreach ($e in $errores) { Write-Host "ERROR $e" }
+    exit 1
+}
+Write-Host "Todos los widgets son válidos ($($resultado.Count))."
+
+exit 0
