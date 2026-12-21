@@ -43,7 +43,9 @@ Además de las del [formato `.hwidget`](https://github.com/darieeldl/harusaka/bl
 - `description`, `author` y `license` son obligatorios. La licencia debe
   permitir que otros usen y compartan el widget (por ejemplo `MIT`,
   `Apache-2.0` o `CC-BY-4.0`).
-- `preview.png` es una captura real del widget, de hasta 1 MB.
+- `preview.png` es una captura real del widget, de hasta 1 MB, con las
+  esquinas transparentes (no el fondo que salió en la captura). Para
+  recortarlas: `./herramientas/redondear-vista-previa.ps1 -Carpeta widgets/<id>`.
 - Para publicar un cambio, sube `version` (`1.0.0` → `1.0.1`). Una versión
   publicada no se puede cambiar.
 - Solo el autor de un widget propone cambios a su widget.
