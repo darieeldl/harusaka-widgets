@@ -20,6 +20,70 @@ function Invoke-Gh {
     $out
 }
 
+# Una consulta GraphQL. Va en un archivo, no en argumentos: así las comillas y
+# los saltos de línea del texto llegan intactos con cualquier PowerShell.
+function Invoke-Graphql([string]$Consulta, [hashtable]$Variables) {
+    $f = Join-Path ([IO.Path]::GetTempPath()) "graphql-$PID.json"
+    $cuerpo = ConvertTo-Json -InputObject @{ query = $Consulta; variables = $Variables } -Depth 8
+    [IO.File]::WriteAllText($f, $cuerpo, (New-Object Text.UTF8Encoding $false))
+    try { $r = (Invoke-Gh api graphql --input $f) -join "`n" | ConvertFrom-Json }
+    finally { Remove-Item $f -ErrorAction SilentlyContinue }
+    $r.data
+}
+
+# --- Opiniones: un hilo de GitHub Discussions por widget ----------------------
+# En la categoría «Widgets» (slug `widgets`), que se crea a mano en la web:
+# GitHub no deja crear categorías desde la API. Cada hilo lleva una marca
+# invisible con el `id` del widget. Solo cuentan los hilos que abrió el dueño
+# del repositorio o esta integración, para que nadie pueda suplantar el de
+# otro widget. Si la categoría no existe, se avisa y se publica sin hilos.
+$dueno, $nombreRepo = $Repo.Split("/")
+$autores = @($dueno, "github-actions", "github-actions[bot]")
+$marca = "<!-- harusaka-widget: {0} -->"
+$hilos = @{}
+$repoId = $null
+$categoria = $null
+$r = Invoke-Graphql 'query($o:String!,$n:String!){repository(owner:$o,name:$n){id hasDiscussionsEnabled discussionCategory(slug:"widgets"){id}}}' @{ o = $dueno; n = $nombreRepo }
+if (-not $r.repository.hasDiscussionsEnabled -or -not $r.repository.discussionCategory) {
+    Write-Warning "No hay categoría «Widgets» en Discussions: se publica sin hilos de opiniones."
+} else {
+    $repoId = $r.repository.id
+    $categoria = $r.repository.discussionCategory.id
+    $tras = $null
+    do {
+        $r = Invoke-Graphql 'query($o:String!,$n:String!,$c:ID!,$t:String){repository(owner:$o,name:$n){discussions(first:100,after:$t,categoryId:$c){nodes{url body author{login}} pageInfo{hasNextPage endCursor}}}}' @{ o = $dueno; n = $nombreRepo; c = $categoria; t = $tras }
+        $pag = $r.repository.discussions
+        foreach ($d in $pag.nodes) {
+            if ($autores -notcontains $d.author.login) { continue }
+            if ($d.body -match "<!-- harusaka-widget: ([a-z0-9.\-]+) -->" -and -not $hilos.ContainsKey($Matches[1])) {
+                $hilos[$Matches[1]] = $d.url
+            }
+        }
+        $tras = $pag.pageInfo.endCursor
+    } while ($pag.pageInfo.hasNextPage)
+}
+
+# El hilo del widget; lo abre si aún no existe.
+function Get-Hilo($w) {
+    if (-not $categoria) { return $null }
+    if ($hilos.ContainsKey($w.id)) { return $hilos[$w.id] }
+    $texto = @(
+        $(if ($w.description) { "> $($w.description)"; "" })
+        "De **$($w.author)** · $($w.license) · [ver en el catálogo](https://github.com/$Repo/tree/main/widgets/$($w.id))"
+        ""
+        "Instálalo desde **Harusaka Studio > Explorar**."
+        ""
+        "¿Te gusta? Vota con la flecha ⬆ de este hilo o deja un 👍. Para comentar, contar un problema o proponer una mejora, escribe abajo."
+        ""
+        ($marca -f $w.id)
+    ) -join "`n"
+    $r = Invoke-Graphql 'mutation($r:ID!,$c:ID!,$t:String!,$b:String!){createDiscussion(input:{repositoryId:$r,categoryId:$c,title:$t,body:$b}){discussion{url}}}' @{ r = $repoId; c = $categoria; t = $w.name; b = $texto }
+    $url = $r.createDiscussion.discussion.url
+    $hilos[$w.id] = $url
+    Write-Host "hilo de opiniones: $($w.id) -> $url"
+    $url
+}
+
 & gh release view $tag -R $Repo --json name 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) {
     Invoke-Gh release create $tag -R $Repo --title "Catálogo de widgets" --latest=false `
@@ -70,6 +134,7 @@ foreach ($w in (Get-Content (Join-Path $Salida "resultado.json") -Raw -Encoding 
         action = $w.action; network = @($w.network)
         preview = "$base/$nombre.png"
         source = "https://github.com/$Repo/tree/main/widgets/$($w.id)"
+        discussion = Get-Hilo $w
         package = $pkg
     })
 }
