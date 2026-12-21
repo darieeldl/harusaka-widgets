@@ -26,6 +26,15 @@ código con que Harusaka lo instala. Si algo falla, te dice qué y dónde (con
 la línea y la columna). Cuando pase, una persona lo revisa y lo acepta, o te
 pide cambios. Al aceptarlo, aparece en Explorar en unos minutos.
 
+## Opiniones
+
+Cada widget publicado tiene su hilo en
+[Discussions](../../discussions/categories/widgets), en la categoría
+«Widgets». Allí se vota (la flecha ⬆ o un 👍), se comenta, se cuentan
+problemas y se proponen mejoras. Harusaka Studio lo abre en el navegador con
+«Opiniones», en la tarjeta del widget en Explorar. Harusaka no cuenta ni envía
+nada: los votos y comentarios son los de GitHub, con tu cuenta de la web.
+
 ## Reglas del catálogo
 
 Además de las del [formato `.hwidget`](https://github.com/darieeldl/harusaka/blob/main/docs/hwidget-v1.md):
@@ -51,6 +60,10 @@ Además de las del [formato `.hwidget`](https://github.com/darieeldl/harusaka/bl
   la publicación [`catalogo`](../../releases/tag/catalogo) y rehace
   `indice.json`, el índice que descarga Harusaka Studio. Cada paquete lleva
   su huella SHA-256, que Harusaka comprobará antes de instalarlo.
+- La primera vez que se publica un widget, `publicar.ps1` le abre su hilo de
+  opiniones en la categoría «Widgets» y pone su dirección en el índice
+  (`discussion`). Solo valen los hilos que abrió el dueño del repositorio o
+  la integración continua.
 
 ## Licencia
 

@@ -13,6 +13,7 @@ on:
 # lectura; solo lo que entra en main publica.
 permissions:
   contents: write
+  discussions: write
 
 concurrency:
   group: catalogo-${{ github.ref }}
