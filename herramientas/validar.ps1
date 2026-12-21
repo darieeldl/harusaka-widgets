@@ -75,8 +75,26 @@ foreach ($c in $carpetas) {
         $fallos.Add("sobra «$($_.Name)»: solo se admiten widget.json, preview.png y la carpeta assets")
     }
     if (-not (Test-Path $json)) { $fallos.Add("falta widget.json") }
-    if (-not (Test-Path (Join-Path $c.FullName "preview.png"))) {
+    $vista = Join-Path $c.FullName "preview.png"
+    if (-not (Test-Path $vista)) {
         $fallos.Add("falta preview.png: una captura del widget, de hasta 1 MB")
+    } elseif ($Cambiados -contains $nombre) {
+        # El panel de un widget siempre tiene las esquinas redondeadas: una
+        # esquina opaca es el fondo que salió en la captura, y en Explorar se
+        # vería como un pico negro.
+        try {
+            Add-Type -AssemblyName System.Drawing
+            $img = [System.Drawing.Bitmap]::FromFile((Resolve-Path $vista).Path)
+            try {
+                $opacas = @(@(0, 0), @(($img.Width - 1), 0), @(0, ($img.Height - 1)), @(($img.Width - 1), ($img.Height - 1))) |
+                    Where-Object { $img.GetPixel($_[0], $_[1]).A -eq 255 }
+            } finally { $img.Dispose() }
+            if ($opacas) {
+                $fallos.Add("preview.png tiene las esquinas opacas (el fondo de la captura). Déjalas transparentes con: ./herramientas/redondear-vista-previa.ps1 -Carpeta widgets/$nombre")
+            }
+        } catch {
+            $fallos.Add("preview.png no se pudo leer como imagen")
+        }
     }
     $w = $null
     if (Test-Path $json) {
