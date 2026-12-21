@@ -30,7 +30,7 @@ pide cambios. Al aceptarlo, aparece en Explorar en unos minutos.
 
 Cada widget publicado tiene su hilo en
 [Discussions](../../discussions/categories/widgets), en la categoría
-«Widgets». Allí se vota (la flecha ⬆ o un 👍), se comenta, se cuentan
+«Widgets». Allí se vota (con la flecha ⬆), se comenta, se cuentan
 problemas y se proponen mejoras. Harusaka Studio lo abre en el navegador con
 «Opiniones», en la tarjeta del widget en Explorar. Harusaka no cuenta ni envía
 nada: los votos y comentarios son los de GitHub, con tu cuenta de la web.
@@ -64,6 +64,8 @@ Además de las del [formato `.hwidget`](https://github.com/darieeldl/harusaka/bl
   opiniones en la categoría «Widgets» y pone su dirección en el índice
   (`discussion`). Solo valen los hilos que abrió el dueño del repositorio o
   la integración continua.
+- Una vez al día la integración vuelve a publicar y copia al índice los
+  votos (⬆) de cada hilo (`votes`), que Explorar enseña junto al nombre.
 
 ## Licencia
 
