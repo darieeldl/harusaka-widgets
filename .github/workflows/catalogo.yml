@@ -1,12 +1,15 @@
 # Valida cada propuesta con el mismo código con que Harusaka instala un
 # widget (`harusaka.exe --check`) y, al aceptarla en main, publica los
-# paquetes nuevos y rehace indice.json (ver herramientas/).
+# paquetes nuevos y rehace indice.json (ver herramientas/). Una vez al día
+# vuelve a publicar, para copiar al índice los votos de cada hilo.
 name: Catálogo
 
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 # Las propuestas desde otro repositorio reciben siempre un token de solo

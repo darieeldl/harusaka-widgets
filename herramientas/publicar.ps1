@@ -41,6 +41,7 @@ $dueno, $nombreRepo = $Repo.Split("/")
 $autores = @($dueno, "github-actions", "github-actions[bot]")
 $marca = "<!-- harusaka-widget: {0} -->"
 $hilos = @{}
+$votos = @{}
 $repoId = $null
 $categoria = $null
 $r = Invoke-Graphql 'query($o:String!,$n:String!){repository(owner:$o,name:$n){id hasDiscussionsEnabled discussionCategory(slug:"widgets"){id}}}' @{ o = $dueno; n = $nombreRepo }
@@ -51,12 +52,13 @@ if (-not $r.repository.hasDiscussionsEnabled -or -not $r.repository.discussionCa
     $categoria = $r.repository.discussionCategory.id
     $tras = $null
     do {
-        $r = Invoke-Graphql 'query($o:String!,$n:String!,$c:ID!,$t:String){repository(owner:$o,name:$n){discussions(first:100,after:$t,categoryId:$c){nodes{url body author{login}} pageInfo{hasNextPage endCursor}}}}' @{ o = $dueno; n = $nombreRepo; c = $categoria; t = $tras }
+        $r = Invoke-Graphql 'query($o:String!,$n:String!,$c:ID!,$t:String){repository(owner:$o,name:$n){discussions(first:100,after:$t,categoryId:$c){nodes{url body upvoteCount author{login}} pageInfo{hasNextPage endCursor}}}}' @{ o = $dueno; n = $nombreRepo; c = $categoria; t = $tras }
         $pag = $r.repository.discussions
         foreach ($d in $pag.nodes) {
             if ($autores -notcontains $d.author.login) { continue }
             if ($d.body -match "<!-- harusaka-widget: ([a-z0-9.\-]+) -->" -and -not $hilos.ContainsKey($Matches[1])) {
                 $hilos[$Matches[1]] = $d.url
+                $votos[$Matches[1]] = [int]$d.upvoteCount
             }
         }
         $tras = $pag.pageInfo.endCursor
@@ -73,7 +75,7 @@ function Get-Hilo($w) {
         ""
         "Instálalo desde **Harusaka Studio > Explorar**."
         ""
-        "¿Te gusta? Vota con la flecha ⬆ de este hilo o deja un 👍. Para comentar, contar un problema o proponer una mejora, escribe abajo."
+        "¿Te gusta? Vota con la flecha ⬆ de este hilo: es lo que cuenta en Explorar. Para comentar, contar un problema o proponer una mejora, escribe abajo."
         ""
         ($marca -f $w.id)
     ) -join "`n"
@@ -135,6 +137,7 @@ foreach ($w in (Get-Content (Join-Path $Salida "resultado.json") -Raw -Encoding 
         preview = "$base/$nombre.png"
         source = "https://github.com/$Repo/tree/main/widgets/$($w.id)"
         discussion = Get-Hilo $w
+        votes = $(if ($votos.ContainsKey($w.id)) { $votos[$w.id] } else { 0 })
         package = $pkg
     })
 }
