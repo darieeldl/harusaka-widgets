@@ -71,11 +71,11 @@ function Get-Hilo($w) {
     if ($hilos.ContainsKey($w.id)) { return $hilos[$w.id] }
     $texto = @(
         $(if ($w.description) { "> $($w.description)"; "" })
-        "De **$($w.author)** · $($w.license) · [ver en el catálogo](https://github.com/$Repo/tree/main/widgets/$($w.id))"
+        "By **$($w.author)** · $($w.license) · [see it in the catalog](https://github.com/$Repo/tree/main/widgets/$($w.id))"
         ""
-        "Instálalo desde **Harusaka Studio > Explorar**."
+        "Install it from **Harusaka Studio > Widgets**."
         ""
-        "¿Te gusta? Vota con la flecha ⬆ de este hilo: es lo que cuenta en Explorar. Para comentar, contar un problema o proponer una mejora, escribe abajo."
+        "Like it? Vote with this thread’s ⬆ arrow: that’s the count you see in Studio. To comment, report a problem or suggest an improvement, write below, in any language."
         ""
         ($marca -f $w.id)
     ) -join "`n"
@@ -134,6 +134,8 @@ foreach ($w in (Get-Content (Join-Path $Salida "resultado.json") -Raw -Encoding 
         description = $w.description; author = $w.author; license = $w.license
         homepage = $w.homepage; format = $w.format; size = $w.size
         action = $w.action; network = @($w.network)
+        # Nombre y descripción en otros idiomas: Studio enseña los del suyo.
+        translations = $w.translations
         preview = "$base/$nombre.png"
         source = "https://github.com/$Repo/tree/main/widgets/$($w.id)"
         discussion = Get-Hilo $w

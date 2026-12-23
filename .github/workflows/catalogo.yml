@@ -60,7 +60,7 @@ jobs:
         run: |
           $fuera = git diff --name-only "origin/$env:BASE...HEAD" | Where-Object { -not $_.StartsWith("widgets/") }
           if ($fuera) {
-            Write-Host "Una propuesta solo puede añadir o cambiar carpetas dentro de widgets/. Sobra: $($fuera -join ', ')"
+            Write-Host "A pull request can only add or change folders inside widgets/. Unexpected: $($fuera -join ', ')"
             exit 1
           }
 

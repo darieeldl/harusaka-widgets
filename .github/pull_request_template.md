@@ -1,10 +1,10 @@
-<!-- Gracias por compartir tu widget. Revisa esto antes de enviarlo: -->
+<!-- Thanks for sharing your widget! Check this before you send it. (Puedes escribir en español.) -->
 
-- [ ] Lo he probado en mi escritorio con Harusaka.
-- [ ] La carpeta se llama como el `id` y solo tiene `widget.json`, `preview.png` y, si hace falta, `assets/`.
-- [ ] `preview.png` es una captura real del widget.
-- [ ] Si es un cambio a un widget ya publicado, es mío y he subido `version`.
+- [ ] I’ve tried it on my desktop with Harusaka.
+- [ ] The folder is named after the `id` and only has `widget.json`, `preview.png` and, if needed, `assets/`.
+- [ ] `preview.png` shows the widget as it really looks.
+- [ ] If it changes a published widget, it’s mine and I’ve raised `version`.
 
-**Qué hace el widget:**
+**What the widget does:**
 
-**A qué dominios se conecta y para qué** (si usa `http-json`):
+**Which domains it connects to, and why** (if it uses `http-json`):

@@ -4,6 +4,7 @@
 # empaqueta como .hwidget y la pasa por `harusaka.exe --check`, que la valida
 # exactamente como al instalarla. Escribe en -Salida los paquetes, las vistas
 # previas y resultado.json (lo que usa publicar.ps1). Sale con 1 si algo falla.
+# Lo que lee quien propone un widget está en inglés, como la portada.
 #
 #   -Harusaka   ruta de harusaka.exe
 #   -Salida     carpeta donde dejar los paquetes (se crea)
@@ -72,15 +73,15 @@ foreach ($c in $carpetas) {
 
     # Solo widget.json, preview.png y assets/: lo demás no entraría en el paquete.
     Get-ChildItem $c.FullName -Force | Where-Object { $_.Name -notin @("widget.json", "preview.png", "assets") } | ForEach-Object {
-        $fallos.Add("sobra «$($_.Name)»: solo se admiten widget.json, preview.png y la carpeta assets")
+        $fallos.Add("unexpected '$($_.Name)': only widget.json, preview.png and the assets folder are allowed")
     }
-    if (-not (Test-Path $json)) { $fallos.Add("falta widget.json") }
+    if (-not (Test-Path $json)) { $fallos.Add("widget.json is missing") }
     $vista = Join-Path $c.FullName "preview.png"
     if (-not (Test-Path $vista)) {
-        $fallos.Add("falta preview.png: una captura del widget, de hasta 1 MB")
+        $fallos.Add("preview.png is missing: a picture of the widget, up to 1 MB")
     } elseif ($Cambiados -contains $nombre) {
         # El panel de un widget siempre tiene las esquinas redondeadas: una
-        # esquina opaca es el fondo que salió en la captura, y en Explorar se
+        # esquina opaca es el fondo que salió en la captura, y en Studio se
         # vería como un pico negro.
         try {
             Add-Type -AssemblyName System.Drawing
@@ -90,10 +91,10 @@ foreach ($c in $carpetas) {
                     Where-Object { $img.GetPixel($_[0], $_[1]).A -eq 255 }
             } finally { $img.Dispose() }
             if ($opacas) {
-                $fallos.Add("preview.png tiene las esquinas opacas (el fondo de la captura). Déjalas transparentes con: ./herramientas/redondear-vista-previa.ps1 -Carpeta widgets/$nombre")
+                $fallos.Add("preview.png has opaque corners (the background of the screenshot). Make them transparent with: ./herramientas/redondear-vista-previa.ps1 -Carpeta widgets/$nombre")
             }
         } catch {
-            $fallos.Add("preview.png no se pudo leer como imagen")
+            $fallos.Add("preview.png couldn’t be read as an image")
         }
     }
     $w = $null
@@ -101,18 +102,18 @@ foreach ($c in $carpetas) {
         try { $w = Get-Content $json -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
     }
     if ($w) {
-        if ($w.id -ne $nombre) { $fallos.Add("la carpeta debe llamarse como el id: «$($w.id)»") }
+        if ($w.id -ne $nombre) { $fallos.Add("the folder must be named after the id: '$($w.id)'") }
         foreach ($k in @("description", "author", "license")) {
             if (-not ($w.$k -is [string]) -or -not $w.$k.Trim()) {
-                $fallos.Add("en el catálogo, «$k» es obligatorio")
+                $fallos.Add("the catalog requires '$k'")
             }
         }
         if ($Autor -and $Autor -ne $dueno -and $Cambiados -contains $nombre -and "$($w.id)".StartsWith("dev.harusaka.")) {
-            $fallos.Add("los id que empiezan por «dev.harusaka.» son de los widgets oficiales")
+            $fallos.Add("ids starting with 'dev.harusaka.' belong to the official widgets")
         }
         if ($Cambiados -contains $nombre -and $publicado.ContainsKey($nombre) -and $w.version -is [string] -and $w.version -match '^\d+\.\d+\.\d+$') {
             if ((Comparar-Version $w.version $publicado[$nombre]) -le 0) {
-                $fallos.Add("cambia el widget, así que sube «version» por encima de la publicada ($($publicado[$nombre]))")
+                $fallos.Add("the widget changes, so raise 'version' above the published one ($($publicado[$nombre]))")
             }
         }
     }
@@ -128,7 +129,7 @@ foreach ($c in $carpetas) {
         Remove-Item $out
         try { $check = $texto | ConvertFrom-Json } catch { }
         if (-not $check) {
-            $fallos.Add("harusaka --check no respondió (salida $($p.ExitCode))")
+            $fallos.Add("harusaka --check didn’t answer (exit code $($p.ExitCode))")
         } elseif (-not $check.ok) {
             $fallos.Add((Limpiar $check.error))
         }
@@ -140,7 +141,7 @@ foreach ($c in $carpetas) {
         Start-Process $Harusaka -ArgumentList "--check", "`"$paquete`"" -RedirectStandardOutput $out -Wait -NoNewWindow | Out-Null
         $texto = [IO.File]::ReadAllText($out, [Text.Encoding]::UTF8)
         Remove-Item $out, $paquete
-        try { $fallos.Add((Limpiar ($texto | ConvertFrom-Json).error)) } catch { $fallos.Add("widget.json no válido") }
+        try { $fallos.Add((Limpiar ($texto | ConvertFrom-Json).error)) } catch { $fallos.Add("widget.json is not valid") }
     }
 
     if ($fallos.Count) {
@@ -153,8 +154,9 @@ foreach ($c in $carpetas) {
         description = $check.description; author = $check.author; license = $check.license
         homepage = $check.homepage; format = $w.format; size = $check.size
         action = $check.action; network = @($check.network)
+        translations = $check.translations
     })
-    Write-Host "bien: $nombre $($check.version)"
+    Write-Host "ok: $nombre $($check.version)"
 }
 
 $json = if ($resultado.Count) { ConvertTo-Json -InputObject $resultado.ToArray() -Depth 6 } else { "[]" }
@@ -164,6 +166,6 @@ if ($errores.Count) {
     foreach ($e in $errores) { Write-Host "ERROR $e" }
     exit 1
 }
-Write-Host "Todos los widgets son válidos ($($resultado.Count))."
+Write-Host "All widgets are valid ($($resultado.Count))."
 
 exit 0
