@@ -1,75 +1,85 @@
-# Widgets de Harusaka
+# Harusaka widgets
 
-El catálogo de la comunidad de [Harusaka](https://github.com/darieeldl/harusaka),
-el gestor de widgets de escritorio para Windows 11. Lo que se publica aquí
-aparece en **Harusaka Studio > Explorar**, donde se instala con un clic.
+**English** · [Español](README.es.md)
 
-Cada widget es una carpeta en [`widgets/`](widgets/) con su `widget.json`, su
-`preview.png` y, si las usa, sus imágenes en `assets/`. Los widgets no
-ejecutan código, y solo se conectan a los dominios que declaran.
+The community catalog for [Harusaka](https://github.com/darieeldl/harusaka),
+the desktop widget manager for Windows 11. Whatever is published here shows up
+in **Harusaka Studio > Widgets**, where it installs with one click.
 
-## Proponer un widget
+Each widget is a folder in [`widgets/`](widgets/) with its `widget.json`, its
+`preview.png` and, if it uses any, its images in `assets/`. Widgets run no
+code, and only connect to the domains they declare.
 
-Necesitas una cuenta de GitHub (gratis). No hace falta conectarla a Harusaka:
-todo se hace aquí, en la web.
+## Propose a widget
 
-1. Haz tu widget y pruébalo en tu escritorio. Si es el primero, sigue la guía
-   [«Tu primer widget»](https://github.com/darieeldl/harusaka/blob/main/docs/primer-widget.md).
-2. Haz una copia de este repositorio (botón **Fork**) y crea en ella la
-   carpeta `widgets/<id>/`, con el `id` de tu widget como nombre. Por ejemplo,
-   `widgets/dev.ana.reloj-grande/`.
-3. Pon dentro `widget.json`, `preview.png` y, si los usa, `assets/`. Nada más.
-4. Abre una propuesta de cambio (**Pull request**) hacia este repositorio.
+You need a GitHub account (free). You don’t have to connect it to Harusaka:
+everything happens here, on the web.
 
-Una comprobación automática empaqueta tu widget y lo valida con el mismo
-código con que Harusaka lo instala. Si algo falla, te dice qué y dónde (con
-la línea y la columna). Cuando pase, una persona lo revisa y lo acepta, o te
-pide cambios. Al aceptarlo, aparece en Explorar en unos minutos.
+1. Make your widget and try it on your desktop. If it’s your first one, follow
+   [Your first widget](https://github.com/darieeldl/harusaka/blob/main/docs/first-widget.md).
+2. Make a copy of this repository (the **Fork** button) and create the folder
+   `widgets/<id>/` in it, named after your widget’s `id`. For example,
+   `widgets/dev.ana.big-clock/`.
+3. Put `widget.json`, `preview.png` and, if you use it, `assets/` inside.
+   Nothing else.
+4. Open a **pull request** to this repository.
 
-## Opiniones
+An automatic check packages your widget and validates it with the same code
+Harusaka uses to install it. If something fails, it tells you what and where
+(with the line and column). Once it passes, a person reviews it and accepts it
+or asks for changes. After it’s accepted, it shows up in Studio in a few
+minutes.
 
-Cada widget publicado tiene su hilo en
-[Discussions](../../discussions/categories/widgets), en la categoría
-«Widgets». Allí se vota (con la flecha ⬆), se comenta, se cuentan
-problemas y se proponen mejoras. Harusaka Studio lo abre en el navegador con
-«Opiniones», en la tarjeta del widget en Explorar. Harusaka no cuenta ni envía
-nada: los votos y comentarios son los de GitHub, con tu cuenta de la web.
+## Reviews
 
-## Reglas del catálogo
+Every published widget has its own thread in
+[Discussions](../../discussions/categories/widgets), in the “Widgets”
+category. That’s the place to vote (with the ⬆ arrow), comment, report
+problems and suggest improvements. Harusaka Studio opens it in your browser
+with “Reviews”, on the widget’s card. Harusaka doesn’t count or send anything:
+votes and comments are GitHub’s, with your account on the web.
 
-Además de las del [formato `.hwidget`](https://github.com/darieeldl/harusaka/blob/main/docs/hwidget-v1.md):
+## Catalog rules
 
-- La carpeta se llama como el `id` del widget.
-- `description`, `author` y `license` son obligatorios. La licencia debe
-  permitir que otros usen y compartan el widget (por ejemplo `MIT`,
-  `Apache-2.0` o `CC-BY-4.0`).
-- `preview.png` es una captura real del widget, de hasta 1 MB, con las
-  esquinas transparentes (no el fondo que salió en la captura). Para
-  recortarlas: `./herramientas/redondear-vista-previa.ps1 -Carpeta widgets/<id>`.
-- Para publicar un cambio, sube `version` (`1.0.0` → `1.0.1`). Una versión
-  publicada no se puede cambiar.
-- Solo el autor de un widget propone cambios a su widget.
-- Los `id` que empiezan por `dev.harusaka.` son de los widgets oficiales.
-- Una propuesta solo añade o cambia carpetas dentro de `widgets/`.
-- Nada que engañe o dañe: un widget que se haga pasar por otro, que pida
-  dominios que no necesita o con contenido ofensivo no se acepta.
+On top of those of the
+[`.hwidget` format](https://github.com/darieeldl/harusaka/blob/main/docs/hwidget-v1.md)
+(in Spanish for now):
 
-## Cómo funciona
+- The folder is named after the widget’s `id`.
+- `description`, `author` and `license` are required. The license must let
+  others use and share the widget (for example `MIT`, `Apache-2.0` or
+  `CC-BY-4.0`).
+- `preview.png` shows the widget as it really looks, up to 1 MB, with
+  transparent corners (not the background caught in the screenshot). To trim
+  them: `./herramientas/redondear-vista-previa.ps1 -Carpeta widgets/<id>`.
+- Write it in English if you can, and add other languages with `translations`
+  ([how to](https://github.com/darieeldl/harusaka/blob/main/docs/first-widget.md#more-than-one-language)).
+  This is a suggestion: widgets in any language are welcome.
+- To publish a change, raise `version` (`1.0.0` → `1.0.1`). A published version
+  can’t be changed.
+- Only a widget’s author proposes changes to it.
+- Any `id` starting with `dev.harusaka.` belongs to the official widgets.
+- A pull request only adds or changes folders inside `widgets/`.
+- Nothing misleading or harmful: a widget that poses as another one, asks for
+  domains it doesn’t need or has offensive content won’t be accepted.
 
-- [`herramientas/validar.ps1`](herramientas/validar.ps1) comprueba las reglas, empaqueta cada carpeta
-  como `.hwidget` y la valida con `harusaka.exe --check`.
-- Al aceptar una propuesta, [`herramientas/publicar.ps1`](herramientas/publicar.ps1) sube los paquetes nuevos a
-  la publicación [`catalogo`](../../releases/tag/catalogo) y rehace
-  `indice.json`, el índice que descarga Harusaka Studio. Cada paquete lleva
-  su huella SHA-256, que Harusaka comprobará antes de instalarlo.
-- La primera vez que se publica un widget, `publicar.ps1` le abre su hilo de
-  opiniones en la categoría «Widgets» y pone su dirección en el índice
-  (`discussion`). Solo valen los hilos que abrió el dueño del repositorio o
-  la integración continua.
-- Una vez al día la integración vuelve a publicar y copia al índice los
-  votos (⬆) de cada hilo (`votes`), que Explorar enseña junto al nombre.
+## How it works
 
-## Licencia
+- [`herramientas/validar.ps1`](herramientas/validar.ps1) checks the rules,
+  packages each folder as a `.hwidget` and validates it with
+  `harusaka.exe --check`.
+- When a pull request is accepted,
+  [`herramientas/publicar.ps1`](herramientas/publicar.ps1) uploads the new
+  packages to the [`catalogo`](../../releases/tag/catalogo) release and
+  rebuilds `indice.json`, the index Harusaka Studio downloads. Each package
+  carries its SHA-256 hash, which Harusaka checks before installing it.
+- The first time a widget is published, `publicar.ps1` opens its thread in the
+  “Widgets” category and puts its address in the index (`discussion`). Only
+  threads opened by the repository’s owner or by the automation count.
+- Once a day the automation publishes again and copies each thread’s votes (⬆)
+  into the index (`votes`). Studio shows them next to the name.
 
-Las herramientas de este repositorio: [Apache-2.0](LICENSE). Cada widget
-tiene la licencia que declara su `widget.json`.
+## License
+
+The tools in this repository: [Apache-2.0](LICENSE). Each widget has the
+license stated in its `widget.json`.
