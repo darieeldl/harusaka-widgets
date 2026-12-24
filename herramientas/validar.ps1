@@ -75,6 +75,11 @@ foreach ($c in $carpetas) {
     Get-ChildItem $c.FullName -Force | Where-Object { $_.Name -notin @("widget.json", "preview.png", "assets") } | ForEach-Object {
         $fallos.Add("unexpected '$($_.Name)': only widget.json, preview.png and the assets folder are allowed")
     }
+    # Harusaka no usa archivos de fuentes, y la mayoría no se puede distribuir.
+    Get-ChildItem (Join-Path $c.FullName "assets") -Recurse -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Extension -match '^\.(ttf|ttc|otf|otc|woff2?|eot|fon|fnt)$' } | ForEach-Object {
+            $fallos.Add("font files aren’t allowed ('$($_.Name)'): Harusaka doesn’t use them. Choose one with 'font' instead")
+        }
     if (-not (Test-Path $json)) { $fallos.Add("widget.json is missing") }
     $vista = Join-Path $c.FullName "preview.png"
     if (-not (Test-Path $vista)) {

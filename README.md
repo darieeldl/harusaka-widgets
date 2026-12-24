@@ -15,7 +15,10 @@ code, and only connect to the domains they declare.
 You need a GitHub account (free). You don’t have to connect it to Harusaka:
 everything happens here, on the web.
 
-1. Make your widget and try it on your desktop. If it’s your first one, follow
+1. Make your widget and try it on your desktop. You can make it in Harusaka
+   Studio, with “Create widget”: the file that “Share…” saves is a zip with
+   everything in step 3 (rename `.hwidget` to `.zip` to open it). Or by hand,
+   following
    [Your first widget](https://github.com/darieeldl/harusaka/blob/main/docs/first-widget.md).
 2. Make a copy of this repository (the **Fork** button) and create the folder
    `widgets/<id>/` in it, named after your widget’s `id`. For example,
@@ -57,6 +60,8 @@ On top of those of the
   This is a suggestion: widgets in any language are welcome.
 - To publish a change, raise `version` (`1.0.0` → `1.0.1`). A published version
   can’t be changed.
+- No font files in `assets/`: Harusaka doesn’t use them, and most can’t be
+  redistributed. Choose one with `font`.
 - Only a widget’s author proposes changes to it.
 - Any `id` starting with `dev.harusaka.` belongs to the official widgets.
 - A pull request only adds or changes folders inside `widgets/`.
