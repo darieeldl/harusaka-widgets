@@ -15,7 +15,10 @@ ejecutan código, y solo se conectan a los dominios que declaran.
 Necesitas una cuenta de GitHub (gratis). No hace falta conectarla a Harusaka:
 todo se hace aquí, en la web.
 
-1. Haz tu widget y pruébalo en tu escritorio. Si es el primero, sigue la guía
+1. Haz tu widget y pruébalo en tu escritorio. Puedes hacerlo en Harusaka
+   Studio, con «Crear widget»: el archivo que guarda «Compartir…» es un zip con
+   todo lo del paso 3 (cámbiale `.hwidget` por `.zip` para abrirlo). O a mano,
+   con la guía
    [«Tu primer widget»](https://github.com/darieeldl/harusaka/blob/main/docs/primer-widget.md).
 2. Haz una copia de este repositorio (botón **Fork**) y crea en ella la
    carpeta `widgets/<id>/`, con el `id` de tu widget como nombre. Por ejemplo,
@@ -53,6 +56,8 @@ Además de las del [formato `.hwidget`](https://github.com/darieeldl/harusaka/bl
   Es una sugerencia: se aceptan widgets en cualquier idioma.
 - Para publicar un cambio, sube `version` (`1.0.0` → `1.0.1`). Una versión
   publicada no se puede cambiar.
+- Sin archivos de fuentes en `assets/`: Harusaka no los usa, y la mayoría no se
+  puede distribuir. Elige una con `font`.
 - Solo el autor de un widget propone cambios a su widget.
 - Los `id` que empiezan por `dev.harusaka.` son de los widgets oficiales.
 - Una propuesta solo añade o cambia carpetas dentro de `widgets/`.
