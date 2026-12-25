@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.air-quality",
+  "name": "Air quality",
+  "version": "1.0.0",
+  "description": "The European air quality index in your city, and its fine particles. Data from Open-Meteo.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 260,
+    "h": 130
+  },
+  "surface": "glass",
+  "permissions": {
+    "network": [
+      "air-quality-api.open-meteo.com"
+    ]
+  },
+  "settings": {
+    "city": {
+      "type": "place",
+      "label": "City",
+      "default": {
+        "name": "Madrid",
+        "lat": 40.4168,
+        "lon": -3.7038
+      }
+    }
+  },
+  "data": {
+    "air": {
+      "provider": "http-json",
+      "every": "1h",
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude={{settings.city.lat}}&longitude={{settings.city.lon}}&current=european_aqi,pm2_5,pm10&timezone=auto",
+      "fields": {
+        "aqi": {
+          "path": "current.european_aqi",
+          "percent": true,
+          "decimals": 0
+        },
+        "fine": {
+          "path": "current.pm2_5",
+          "decimals": 0
+        },
+        "dust": {
+          "path": "current.pm10",
+          "decimals": 0
+        }
+      }
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "ring",
+        "value": "{{air.aqi}}",
+        "label": "{{air.aqi}}",
+        "x": 18,
+        "y": "center",
+        "color": {
+          "default": "good",
+          "when": [
+            {
+              "above": 60,
+              "color": "bad"
+            },
+            {
+              "above": 40,
+              "color": "warn"
+            }
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "value": "{{settings.city.name}}",
+        "style": "title",
+        "size": 18,
+        "x": 100,
+        "y": 20,
+        "w": 146
+      },
+      {
+        "type": "text",
+        "value": "Lower is better",
+        "style": "caption",
+        "x": 100,
+        "y": 48
+      },
+      {
+        "type": "text",
+        "value": "PM2.5  {{air.fine}} · PM10  {{air.dust}}",
+        "style": "caption",
+        "x": 100,
+        "y": 82,
+        "size": 12
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Air quality": "Calidad del aire",
+      "The European air quality index in your city, and its fine particles. Data from Open-Meteo.": "El índice europeo de calidad del aire de tu ciudad y sus partículas finas. Datos de Open-Meteo.",
+      "City": "Ciudad",
+      "Lower is better": "Cuanto menos, mejor"
+    }
+  }
+}

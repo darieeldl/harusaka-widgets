@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.sakura-clock",
+  "name": "Sakura clock",
+  "version": "1.0.0",
+  "description": "The time under a cherry branch in bloom.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 300,
+    "h": 230
+  },
+  "surface": "glass",
+  "data": {
+    "now": {
+      "provider": "time",
+      "every": "1m"
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "image",
+        "src": "assets/branch.png",
+        "w": 256,
+        "h": 132,
+        "x": 44,
+        "y": 0
+      },
+      {
+        "type": "text",
+        "value": "{{now.hh}}:{{now.mm}}",
+        "style": "display",
+        "size": 64,
+        "font": "palatino",
+        "x": 22,
+        "y": 122
+      },
+      {
+        "type": "text",
+        "value": "{{now.weekday}} {{now.day}}",
+        "style": "caption",
+        "x": 26,
+        "y": 196
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Sakura clock": "Reloj sakura",
+      "The time under a cherry branch in bloom.": "La hora bajo una rama de cerezo en flor."
+    }
+  }
+}

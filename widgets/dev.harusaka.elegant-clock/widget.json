@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.elegant-clock",
+  "name": "Elegant clock",
+  "version": "1.0.0",
+  "description": "The time in a classic typeface, with the day below.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 340,
+    "h": 170
+  },
+  "surface": "glass",
+  "data": {
+    "now": {
+      "provider": "time",
+      "every": "1m"
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "text",
+        "value": "{{now.hh}}:{{now.mm}}",
+        "style": "display",
+        "size": 92,
+        "font": "palatino",
+        "x": "center",
+        "y": 8
+      },
+      {
+        "type": "text",
+        "value": "{{now.weekday}}, {{now.month_name}} {{now.day}}",
+        "x": "center",
+        "y": 122,
+        "font": "palatino",
+        "size": 17,
+        "color": "accent"
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Elegant clock": "Reloj elegante",
+      "The time in a classic typeface, with the day below.": "La hora con letra clásica y el día debajo.",
+      "{{now.weekday}}, {{now.month_name}} {{now.day}}": "{{now.weekday}}, {{now.day}} · {{now.month_name}}"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.tall-clock",
+  "name": "Tall clock",
+  "version": "1.0.0",
+  "description": "The hour above the minutes, in big numbers.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 190,
+    "h": 290
+  },
+  "surface": "glass",
+  "data": {
+    "now": {
+      "provider": "time",
+      "every": "1m"
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "text",
+        "value": "{{now.hh}}",
+        "style": "display",
+        "size": 128,
+        "font": "bahnschrift",
+        "x": "center",
+        "y": 2
+      },
+      {
+        "type": "text",
+        "value": "{{now.mm}}",
+        "style": "display",
+        "size": 128,
+        "font": "bahnschrift",
+        "x": "center",
+        "y": 126,
+        "color": "accent"
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Tall clock": "Reloj alto",
+      "The hour above the minutes, in big numbers.": "La hora encima de los minutos, en números grandes."
+    }
+  }
+}

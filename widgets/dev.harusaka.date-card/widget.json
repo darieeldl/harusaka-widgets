@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.date-card",
+  "name": "Date",
+  "version": "1.0.0",
+  "description": "Today, as a page of a tear-off calendar.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 160,
+    "h": 180
+  },
+  "surface": "glass",
+  "data": {
+    "now": {
+      "provider": "time",
+      "every": "1m"
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "text",
+        "value": "{{now.month_name}}",
+        "style": "title",
+        "size": 16,
+        "color": "accent",
+        "x": "center",
+        "y": 16
+      },
+      {
+        "type": "text",
+        "value": "{{now.day}}",
+        "style": "display",
+        "size": 84,
+        "x": "center",
+        "y": 28
+      },
+      {
+        "type": "text",
+        "value": "{{now.weekday}}",
+        "style": "caption",
+        "x": "center",
+        "y": 140
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Date": "Fecha",
+      "Today, as a page of a tear-off calendar.": "El día de hoy, como la hoja de un calendario de pared."
+    }
+  }
+}

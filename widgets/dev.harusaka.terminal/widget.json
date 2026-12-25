@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.terminal",
+  "name": "Terminal",
+  "version": "1.0.0",
+  "description": "Your PC’s numbers, as if you had asked for them in a console.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 290,
+    "h": 184
+  },
+  "surface": "glass",
+  "data": {
+    "now": {
+      "provider": "time",
+      "every": "1m"
+    },
+    "sys": {
+      "provider": "system",
+      "every": "2s"
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "text",
+        "value": "time",
+        "style": "caption",
+        "font": "consolas",
+        "size": 15,
+        "x": 20,
+        "y": 48
+      },
+      {
+        "type": "text",
+        "value": "{{now.hh}}:{{now.mm}}",
+        "font": "consolas",
+        "size": 15,
+        "x": 84,
+        "y": 48
+      },
+      {
+        "type": "text",
+        "value": "cpu",
+        "style": "caption",
+        "font": "consolas",
+        "size": 15,
+        "x": 20,
+        "y": 72
+      },
+      {
+        "type": "text",
+        "value": "{{sys.cpu}}%",
+        "font": "consolas",
+        "size": 15,
+        "x": 84,
+        "y": 72,
+        "color": "good"
+      },
+      {
+        "type": "text",
+        "value": "mem",
+        "style": "caption",
+        "font": "consolas",
+        "size": 15,
+        "x": 20,
+        "y": 96
+      },
+      {
+        "type": "text",
+        "value": "{{sys.mem}}%",
+        "font": "consolas",
+        "size": 15,
+        "x": 84,
+        "y": 96,
+        "color": "good"
+      },
+      {
+        "type": "text",
+        "value": "disk",
+        "style": "caption",
+        "font": "consolas",
+        "size": 15,
+        "x": 20,
+        "y": 120
+      },
+      {
+        "type": "text",
+        "value": "{{sys.disk_free}}% free",
+        "font": "consolas",
+        "size": 15,
+        "x": 84,
+        "y": 120,
+        "color": "good"
+      },
+      {
+        "type": "text",
+        "value": "net",
+        "style": "caption",
+        "font": "consolas",
+        "size": 15,
+        "x": 20,
+        "y": 144
+      },
+      {
+        "type": "text",
+        "value": "{{sys.net_down}} KB/s",
+        "font": "consolas",
+        "size": 15,
+        "x": 84,
+        "y": 144,
+        "color": "good"
+      },
+      {
+        "type": "text",
+        "value": "> harusaka --status",
+        "font": "consolas",
+        "size": 15,
+        "color": "accent",
+        "x": 20,
+        "y": 16
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Your PC’s numbers, as if you had asked for them in a console.": "Los números de tu equipo, como si los hubieras pedido en una consola.",
+      "{{sys.disk_free}}% free": "{{sys.disk_free}}% libre",
+      "time": "hora",
+      "disk": "disco",
+      "net": "red"
+    }
+  }
+}
