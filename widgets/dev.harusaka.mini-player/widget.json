@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.mini-player",
+  "name": "Mini player",
+  "version": "1.0.0",
+  "description": "What’s playing and its buttons, in a slim strip.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 400,
+    "h": 84
+  },
+  "surface": "glass",
+  "data": {
+    "music": {
+      "provider": "media"
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "text",
+        "value": "{{music.title}}",
+        "style": "title",
+        "size": 17,
+        "x": 18,
+        "y": 15,
+        "w": 230
+      },
+      {
+        "type": "text",
+        "value": "{{music.artist}}",
+        "style": "caption",
+        "x": 18,
+        "y": 42,
+        "w": 230
+      },
+      {
+        "type": "button",
+        "icon": "assets/anterior.png",
+        "do": "media.previous",
+        "size": 36,
+        "x": 260,
+        "y": "center"
+      },
+      {
+        "type": "button",
+        "icon": "assets/estado-{{music.playing}}.png",
+        "do": "media.toggle",
+        "size": 44,
+        "color": "accent",
+        "x": 298,
+        "y": "center"
+      },
+      {
+        "type": "button",
+        "icon": "assets/siguiente.png",
+        "do": "media.next",
+        "size": 36,
+        "x": 344,
+        "y": "center"
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Mini player": "Mini reproductor",
+      "What’s playing and its buttons, in a slim strip.": "Lo que suena y sus botones, en una tira fina."
+    }
+  }
+}

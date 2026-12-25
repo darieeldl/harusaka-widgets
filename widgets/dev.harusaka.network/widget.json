@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.network",
+  "name": "Network",
+  "version": "1.0.0",
+  "description": "How fast your connection is downloading and uploading, with its graph.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 280,
+    "h": 178
+  },
+  "surface": "glass",
+  "data": {
+    "sys": {
+      "provider": "system",
+      "every": "2s"
+    }
+  },
+  "ui": {
+    "type": "column",
+    "children": [
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "text",
+            "value": "↓",
+            "style": "caption"
+          },
+          {
+            "type": "text",
+            "value": "{{sys.net_down}}",
+            "style": "title",
+            "size": 24
+          },
+          {
+            "type": "text",
+            "value": "KB/s",
+            "style": "caption"
+          }
+        ]
+      },
+      {
+        "type": "sparkline",
+        "value": "{{sys.net_down}}",
+        "points": 45,
+        "h": 40,
+        "color": "good"
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "text",
+            "value": "↑",
+            "style": "caption"
+          },
+          {
+            "type": "text",
+            "value": "{{sys.net_up}}",
+            "style": "title",
+            "size": 24
+          },
+          {
+            "type": "text",
+            "value": "KB/s",
+            "style": "caption"
+          }
+        ]
+      },
+      {
+        "type": "sparkline",
+        "value": "{{sys.net_up}}",
+        "points": 45,
+        "h": 28
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Network": "Red",
+      "How fast your connection is downloading and uploading, with its graph.": "A qué velocidad baja y sube tu conexión, con su gráfica."
+    }
+  }
+}

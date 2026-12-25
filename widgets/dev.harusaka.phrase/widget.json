@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.phrase",
+  "name": "Phrase",
+  "version": "1.0.0",
+  "description": "A short phrase in handwriting. Choose from eight.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 340,
+    "h": 130
+  },
+  "surface": "glass",
+  "settings": {
+    "phrase": {
+      "type": "choice",
+      "label": "Phrase",
+      "default": "p1",
+      "options": {
+        "p1": {
+          "label": "Slowly, but without stopping",
+          "a": "Slowly,",
+          "b": "but without stopping",
+          "a_es": "Despacio,",
+          "b_es": "pero sin parar"
+        },
+        "p2": {
+          "label": "One thing at a time",
+          "a": "One thing",
+          "b": "at a time",
+          "a_es": "Una cosa",
+          "b_es": "a la vez"
+        },
+        "p3": {
+          "label": "Breathe. You’re doing fine",
+          "a": "Breathe.",
+          "b": "You’re doing fine",
+          "a_es": "Respira.",
+          "b_es": "Lo estás haciendo bien"
+        },
+        "p4": {
+          "label": "Make something small today",
+          "a": "Make something",
+          "b": "small today",
+          "a_es": "Haz hoy",
+          "b_es": "algo pequeño"
+        },
+        "p5": {
+          "label": "Curiosity first, answers later",
+          "a": "Curiosity first,",
+          "b": "answers later",
+          "a_es": "Primero la curiosidad,",
+          "b_es": "luego las respuestas"
+        },
+        "p6": {
+          "label": "Rest is part of the work",
+          "a": "Rest is part",
+          "b": "of the work",
+          "a_es": "Descansar también",
+          "b_es": "es avanzar"
+        },
+        "p7": {
+          "label": "Begin again, as often as you need",
+          "a": "Begin again,",
+          "b": "as often as you need",
+          "a_es": "Empieza otra vez,",
+          "b_es": "las que hagan falta"
+        },
+        "p8": {
+          "label": "Leave room for the unexpected",
+          "a": "Leave room",
+          "b": "for the unexpected",
+          "a_es": "Deja sitio",
+          "b_es": "a lo inesperado"
+        }
+      }
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "text",
+        "value": "{{settings.phrase.a}}",
+        "font": "segoe-script",
+        "size": 25,
+        "x": "center",
+        "y": 22
+      },
+      {
+        "type": "text",
+        "value": "{{settings.phrase.b}}",
+        "font": "segoe-script",
+        "size": 19,
+        "color": "accent",
+        "x": "center",
+        "y": 70
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Phrase": "Frase",
+      "A short phrase in handwriting. Choose from eight.": "Una frase corta escrita a mano. Elige entre ocho.",
+      "{{settings.phrase.a}}": "{{settings.phrase.a_es}}",
+      "{{settings.phrase.b}}": "{{settings.phrase.b_es}}",
+      "Slowly, but without stopping": "Despacio, pero sin parar",
+      "One thing at a time": "Una cosa a la vez",
+      "Breathe. You’re doing fine": "Respira. Lo estás haciendo bien",
+      "Make something small today": "Haz hoy algo pequeño",
+      "Curiosity first, answers later": "Primero la curiosidad, luego las respuestas",
+      "Rest is part of the work": "Descansar también es avanzar",
+      "Begin again, as often as you need": "Empieza otra vez, las que hagan falta",
+      "Leave room for the unexpected": "Deja sitio a lo inesperado"
+    }
+  }
+}

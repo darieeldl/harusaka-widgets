@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.three-rings",
+  "name": "Three rings",
+  "version": "1.0.0",
+  "description": "Processor, memory and free disk space at a glance.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 290,
+    "h": 130
+  },
+  "surface": "glass",
+  "data": {
+    "sys": {
+      "provider": "system",
+      "every": "2s"
+    }
+  },
+  "ui": {
+    "type": "grid",
+    "columns": 3,
+    "children": [
+      {
+        "type": "ring",
+        "value": "{{sys.cpu}}",
+        "label": "{{sys.cpu}}%",
+        "color": {
+          "when": [
+            {
+              "above": 90,
+              "color": "bad"
+            },
+            {
+              "above": 75,
+              "color": "warn"
+            }
+          ]
+        }
+      },
+      {
+        "type": "ring",
+        "value": "{{sys.mem}}",
+        "label": "{{sys.mem}}%",
+        "color": {
+          "when": [
+            {
+              "above": 90,
+              "color": "bad"
+            },
+            {
+              "above": 75,
+              "color": "warn"
+            }
+          ]
+        }
+      },
+      {
+        "type": "ring",
+        "value": "{{sys.disk_free}}",
+        "label": "{{sys.disk_free}}%",
+        "color": {
+          "default": "good",
+          "when": [
+            {
+              "below": 10,
+              "color": "bad"
+            },
+            {
+              "below": 20,
+              "color": "warn"
+            }
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "value": "CPU",
+        "style": "caption"
+      },
+      {
+        "type": "text",
+        "value": "Memory",
+        "style": "caption"
+      },
+      {
+        "type": "text",
+        "value": "Free disk",
+        "style": "caption"
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Three rings": "Tres anillos",
+      "Processor, memory and free disk space at a glance.": "Procesador, memoria y disco libre de un vistazo.",
+      "Memory": "Memoria",
+      "Free disk": "Disco libre"
+    }
+  }
+}

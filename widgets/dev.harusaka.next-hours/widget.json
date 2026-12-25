@@ -1,0 +1,301 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.next-hours",
+  "name": "Next hours",
+  "version": "1.0.0",
+  "description": "What the weather will be like now and in 3, 6 and 9 hours. Data from Open-Meteo.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 340,
+    "h": 176
+  },
+  "surface": "glass",
+  "permissions": {
+    "network": [
+      "api.open-meteo.com"
+    ]
+  },
+  "settings": {
+    "city": {
+      "type": "place",
+      "label": "City",
+      "default": {
+        "name": "Madrid",
+        "lat": 40.4168,
+        "lon": -3.7038
+      }
+    },
+    "units": {
+      "type": "choice",
+      "label": "Units",
+      "default": "metric",
+      "options": {
+        "metric": {
+          "label": "°C",
+          "temp": "celsius"
+        },
+        "imperial": {
+          "label": "°F",
+          "temp": "fahrenheit"
+        }
+      }
+    }
+  },
+  "data": {
+    "wx": {
+      "provider": "http-json",
+      "every": "15m",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude={{settings.city.lat}}&longitude={{settings.city.lon}}&hourly=temperature_2m,weather_code,is_day&forecast_hours=10&temperature_unit={{settings.units.temp}}&timezone=auto",
+      "fields": {
+        "t0": {
+          "path": "hourly.temperature_2m.0",
+          "decimals": 0
+        },
+        "d0": "hourly.is_day.0",
+        "i0": {
+          "path": "hourly.weather_code.0",
+          "map": {
+            "0": "clear",
+            "1": "clear",
+            "2": "partly",
+            "3": "cloudy",
+            "45": "fog",
+            "48": "fog",
+            "51": "rain",
+            "53": "rain",
+            "55": "rain",
+            "56": "rain",
+            "57": "rain",
+            "61": "rain",
+            "63": "rain",
+            "65": "rain",
+            "66": "rain",
+            "67": "rain",
+            "71": "snow",
+            "73": "snow",
+            "75": "snow",
+            "77": "snow",
+            "80": "rain",
+            "81": "rain",
+            "82": "rain",
+            "85": "snow",
+            "86": "snow",
+            "95": "storm",
+            "96": "storm",
+            "99": "storm"
+          }
+        },
+        "t3": {
+          "path": "hourly.temperature_2m.3",
+          "decimals": 0
+        },
+        "d3": "hourly.is_day.3",
+        "i3": {
+          "path": "hourly.weather_code.3",
+          "map": {
+            "0": "clear",
+            "1": "clear",
+            "2": "partly",
+            "3": "cloudy",
+            "45": "fog",
+            "48": "fog",
+            "51": "rain",
+            "53": "rain",
+            "55": "rain",
+            "56": "rain",
+            "57": "rain",
+            "61": "rain",
+            "63": "rain",
+            "65": "rain",
+            "66": "rain",
+            "67": "rain",
+            "71": "snow",
+            "73": "snow",
+            "75": "snow",
+            "77": "snow",
+            "80": "rain",
+            "81": "rain",
+            "82": "rain",
+            "85": "snow",
+            "86": "snow",
+            "95": "storm",
+            "96": "storm",
+            "99": "storm"
+          }
+        },
+        "t6": {
+          "path": "hourly.temperature_2m.6",
+          "decimals": 0
+        },
+        "d6": "hourly.is_day.6",
+        "i6": {
+          "path": "hourly.weather_code.6",
+          "map": {
+            "0": "clear",
+            "1": "clear",
+            "2": "partly",
+            "3": "cloudy",
+            "45": "fog",
+            "48": "fog",
+            "51": "rain",
+            "53": "rain",
+            "55": "rain",
+            "56": "rain",
+            "57": "rain",
+            "61": "rain",
+            "63": "rain",
+            "65": "rain",
+            "66": "rain",
+            "67": "rain",
+            "71": "snow",
+            "73": "snow",
+            "75": "snow",
+            "77": "snow",
+            "80": "rain",
+            "81": "rain",
+            "82": "rain",
+            "85": "snow",
+            "86": "snow",
+            "95": "storm",
+            "96": "storm",
+            "99": "storm"
+          }
+        },
+        "t9": {
+          "path": "hourly.temperature_2m.9",
+          "decimals": 0
+        },
+        "d9": "hourly.is_day.9",
+        "i9": {
+          "path": "hourly.weather_code.9",
+          "map": {
+            "0": "clear",
+            "1": "clear",
+            "2": "partly",
+            "3": "cloudy",
+            "45": "fog",
+            "48": "fog",
+            "51": "rain",
+            "53": "rain",
+            "55": "rain",
+            "56": "rain",
+            "57": "rain",
+            "61": "rain",
+            "63": "rain",
+            "65": "rain",
+            "66": "rain",
+            "67": "rain",
+            "71": "snow",
+            "73": "snow",
+            "75": "snow",
+            "77": "snow",
+            "80": "rain",
+            "81": "rain",
+            "82": "rain",
+            "85": "snow",
+            "86": "snow",
+            "95": "storm",
+            "96": "storm",
+            "99": "storm"
+          }
+        }
+      }
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "text",
+        "value": "{{settings.city.name}}",
+        "style": "caption",
+        "x": "center",
+        "y": 12,
+        "color": "accent"
+      },
+      {
+        "type": "grid",
+        "columns": 4,
+        "x": 16,
+        "y": 42,
+        "w": 308,
+        "children": [
+          {
+            "type": "text",
+            "value": "Now",
+            "style": "caption"
+          },
+          {
+            "type": "text",
+            "value": "+3 h",
+            "style": "caption"
+          },
+          {
+            "type": "text",
+            "value": "+6 h",
+            "style": "caption"
+          },
+          {
+            "type": "text",
+            "value": "+9 h",
+            "style": "caption"
+          },
+          {
+            "type": "image",
+            "src": "assets/{{wx.i0}}-{{wx.d0}}.png",
+            "w": 44,
+            "h": 44
+          },
+          {
+            "type": "image",
+            "src": "assets/{{wx.i3}}-{{wx.d3}}.png",
+            "w": 44,
+            "h": 44
+          },
+          {
+            "type": "image",
+            "src": "assets/{{wx.i6}}-{{wx.d6}}.png",
+            "w": 44,
+            "h": 44
+          },
+          {
+            "type": "image",
+            "src": "assets/{{wx.i9}}-{{wx.d9}}.png",
+            "w": 44,
+            "h": 44
+          },
+          {
+            "type": "text",
+            "value": "{{wx.t0}}°",
+            "style": "title"
+          },
+          {
+            "type": "text",
+            "value": "{{wx.t3}}°",
+            "style": "title"
+          },
+          {
+            "type": "text",
+            "value": "{{wx.t6}}°",
+            "style": "title"
+          },
+          {
+            "type": "text",
+            "value": "{{wx.t9}}°",
+            "style": "title"
+          }
+        ]
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Next hours": "Próximas horas",
+      "What the weather will be like now and in 3, 6 and 9 hours. Data from Open-Meteo.": "El tiempo de ahora y el de dentro de 3, 6 y 9 horas. Datos de Open-Meteo.",
+      "City": "Ciudad",
+      "Units": "Unidades",
+      "Now": "Ahora"
+    }
+  }
+}

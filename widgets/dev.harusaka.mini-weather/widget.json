@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "id": "dev.harusaka.mini-weather",
+  "name": "Mini weather",
+  "version": "1.0.0",
+  "description": "The sky and the temperature in your city, in very little space. Data from Open-Meteo.",
+  "author": "Harusaka",
+  "license": "Apache-2.0",
+  "size": {
+    "w": 220,
+    "h": 88
+  },
+  "surface": "glass",
+  "permissions": {
+    "network": [
+      "api.open-meteo.com"
+    ]
+  },
+  "settings": {
+    "city": {
+      "type": "place",
+      "label": "City",
+      "default": {
+        "name": "Madrid",
+        "lat": 40.4168,
+        "lon": -3.7038
+      }
+    },
+    "units": {
+      "type": "choice",
+      "label": "Units",
+      "default": "metric",
+      "options": {
+        "metric": {
+          "label": "°C",
+          "temp": "celsius"
+        },
+        "imperial": {
+          "label": "°F",
+          "temp": "fahrenheit"
+        }
+      }
+    }
+  },
+  "data": {
+    "wx": {
+      "provider": "http-json",
+      "every": "15m",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude={{settings.city.lat}}&longitude={{settings.city.lon}}&current=temperature_2m,weather_code,is_day&temperature_unit={{settings.units.temp}}&timezone=auto",
+      "fields": {
+        "temp": {
+          "path": "current.temperature_2m",
+          "decimals": 0
+        },
+        "day": "current.is_day",
+        "icon": {
+          "path": "current.weather_code",
+          "map": {
+            "0": "clear",
+            "1": "clear",
+            "2": "partly",
+            "3": "cloudy",
+            "45": "fog",
+            "48": "fog",
+            "51": "rain",
+            "53": "rain",
+            "55": "rain",
+            "56": "rain",
+            "57": "rain",
+            "61": "rain",
+            "63": "rain",
+            "65": "rain",
+            "66": "rain",
+            "67": "rain",
+            "71": "snow",
+            "73": "snow",
+            "75": "snow",
+            "77": "snow",
+            "80": "rain",
+            "81": "rain",
+            "82": "rain",
+            "85": "snow",
+            "86": "snow",
+            "95": "storm",
+            "96": "storm",
+            "99": "storm"
+          }
+        }
+      }
+    }
+  },
+  "ui": {
+    "type": "free",
+    "children": [
+      {
+        "type": "image",
+        "src": "assets/{{wx.icon}}-{{wx.day}}.png",
+        "w": 60,
+        "h": 60,
+        "x": 14,
+        "y": 14
+      },
+      {
+        "type": "text",
+        "value": "{{wx.temp}}°",
+        "style": "display",
+        "size": 36,
+        "x": 90,
+        "y": 10
+      },
+      {
+        "type": "text",
+        "value": "{{settings.city.name}}",
+        "style": "caption",
+        "x": 92,
+        "y": 56,
+        "w": 114
+      }
+    ]
+  },
+  "translations": {
+    "es": {
+      "Mini weather": "Mini clima",
+      "The sky and the temperature in your city, in very little space. Data from Open-Meteo.": "El cielo y la temperatura de tu ciudad en muy poco espacio. Datos de Open-Meteo.",
+      "City": "Ciudad",
+      "Units": "Unidades"
+    }
+  }
+}
